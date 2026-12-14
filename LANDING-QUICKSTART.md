@@ -51,6 +51,7 @@ solana-transaction    = { version = "4.1.6", features = ["wincode"] }
 solana-rpc-client     = "4.2.2"
 reqwest               = "0.12"
 wincode               = "0.5.5"
+rand                  = "0.8"   # only for the random tip-account pick in Step 4a
 ```
 
 The `wincode` feature on `solana-transaction` is what implements `wincode`'s
@@ -85,7 +86,7 @@ let raw_client = reqwest::Client::builder()
     .expect("Failed to build raw rpc client");
 
 let http_sender = solana_rpc_client::http_sender::HttpSender::new_with_client(
-    "http://main-swqos.everstake.com",  // Main Cloudflare endpoint
+    "http://fra-swqos.everstake.com",  // pick the endpoint closest to you (RESOURCES.md)
     raw_client,
 );
 let rpc_client_config = solana_rpc_client::rpc_client::RpcClientConfig::with_commitment(
@@ -95,7 +96,8 @@ let rpc_client_config = solana_rpc_client::rpc_client::RpcClientConfig::with_com
 let everstake_landing_client = RpcClient::new_sender(http_sender, rpc_client_config);
 ```
 
-**Choosing an endpoint:** Use the **Main Cloudflare** endpoint (`http://main-swqos.everstake.com` / `https://main-swqos.everstake.com`)
+**Choosing an endpoint:** Use the regional endpoint closest to your servers: FRA, AMS, LON, DUB, NY, SGP or TYO (`http://<region>-swqos.everstake.com` / `https://<region>-swqos.everstake.com`, full list in [RESOURCES.md](https://github.com/everstake/everstake-swqos-docs/blob/main/RESOURCES.md)). The former Main Cloudflare endpoint `main-swqos.everstake.com` is retired and answers with HTTP 410.
+
 **HTTP vs HTTPS:**
 - `http://` with `http2_prior_knowledge()` — lowest latency, no TLS overhead (recommended)
 - `https://` — HTTP/2 negotiated automatically via ALPN, slight TLS overhead
@@ -107,7 +109,8 @@ let everstake_landing_client = RpcClient::new_sender(http_sender, rpc_client_con
 [View in example → `src/bin/rpc.rs` line 51](https://github.com/everstake/everstake-swqos-docs/blob/main/src/bin/rpc.rs#L51)
 
 ```rust
-let sender = read_keypair_file("~/.config/solana/id.json").unwrap();
+// `read_keypair_file` does not expand `~`, so build the path from $HOME
+let sender = read_keypair_file(format!("{}/.config/solana/id.json", std::env::var("HOME").unwrap())).unwrap();
 ```
 
 This keypair is both the **transaction signer** and the **fee payer**. It will pay:
@@ -122,6 +125,8 @@ This keypair is both the **transaction signer** and the **fee payer**. It will p
 A valid Landing transaction must contain **at minimum**:
 1. A **tip instruction** — `SystemProgram::transfer` to an Everstake tip address (≥ 1,000,000 lamports)
 2. **Your instructions** — whatever your application needs to do
+
+Optionally, it can also contain:
 
 3. A **memo instruction** — attach an invoice ID, order reference, or any string identifier
 
@@ -167,7 +172,7 @@ let self_transfer = instruction::transfer(&sender.pubkey(), &receiver, 1_000);
 
 You can include any number of instructions. The example uses a simple SOL self-transfer for demonstration.
 
-### 4c. Memo instruction
+### 4c. Memo instruction (optional)
 
 A memo lets you permanently attach a human-readable string to your transaction — useful for invoice numbers, order IDs, or any custom reference. It will be visible in transaction logs on any Solana explorer and is indexed by most RPC providers, making payment reconciliation easy.
 
@@ -207,7 +212,7 @@ Before sending, validate the serialized size. The bound is `solana_message::v1::
 
 Serialization uses `wincode`, which replaces `bincode` in the Solana 4.x crates and produces byte-identical output.
 
-[View in example → `src/bin/rpc.rs` lines 77–97](https://github.com/everstake/everstake-swqos-docs/blob/main/src/bin/rpc.rs#L77-L97)
+[View in example → `src/bin/rpc.rs` lines 77–91](https://github.com/everstake/everstake-swqos-docs/blob/main/src/bin/rpc.rs#L77-L91)
 
 ```rust
 let serialized_tx = wincode::serialize(&transaction).expect("Failed to serialize transaction");
@@ -221,8 +226,8 @@ if serialized_tx.len() > MAX_TRANSACTION_SIZE {
 }
 
 match everstake_landing_client.send_transaction(&transaction) {
-    Ok(signature) => println!("Transaction sent! Signature: {}", signature),
-    Err(err)      => eprintln!("Error: {}", err),
+    Ok(signature) => println!("Transaction with signature: {} was sent successfully", signature),
+    Err(err)      => eprintln!("Error while sending transaction: {}", err),
 }
 ```
 
@@ -247,10 +252,12 @@ Transaction with signature: <your signature> was sent successfully
 
 | Parameter | Value |
 |-----------|-------|
-| Min tip | 1,000,000 lamports (0.001 SOL) |
-| Tip instruction position | First in the instruction list |
+| Min tip | 1,000,000 lamports (0.001 SOL), in one transfer |
+| Tip instruction position | Any (the example puts it first) |
 | Tip address in ALT | Not allowed |
-| Default rate limit | 10 transactions per second (TPS) per client |
+| Default rate limit | 10 transactions per second (TPS) per fee payer |
+| Endpoints | Regional: FRA, AMS, LON, DUB, NY, SGP, TYO (`main-swqos` is retired) |
+| Bundles | Separate endpoint: see [Bundles](https://github.com/everstake/everstake-swqos-docs/blob/main/README.md#bundles) |
 | Preflight simulation | Disabled — validate your tx before sending |
 | Connection protocol | HTTP/2 recommended (h2c for `http://`, ALPN for `https://`) |
 

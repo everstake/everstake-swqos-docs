@@ -1199,9 +1199,11 @@ name = "everstake-landing-docs"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "bs58",
  "quinn",
  "reqwest",
  "rustls",
+ "serde_json",
  "solana-client",
  "solana-message",
  "solana-rpc-client",
