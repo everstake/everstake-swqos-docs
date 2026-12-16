@@ -48,7 +48,7 @@ fn main() {
     let everstake_landing_client = RpcClient::new_sender(http_sender, rpc_client_config);
 
     // TODO: use your keypair file path
-    let sender = read_keypair_file("~/.config/solana/id.json").unwrap(); 
+    let sender = read_keypair_file(format!("{}/.config/solana/id.json", std::env::var("HOME").unwrap())).unwrap();
     
     // TODO: set tip payment account from `RESOURCES.md`
     let tip_pubkey = pubkey!("J4cL8c22KNLHwheuWxK1SCYBWASWPGhEi6xvcGyf6o3S"); 
@@ -58,7 +58,7 @@ fn main() {
 
     // This instruction is mandatory. Without it, Everstake Landing will skip your transaction.
     // First: transfer tip to `tip_pubkey`. This is necessary for your transaction to be processed by Everstake Landing.
-    let tip_instruction = instruction::transfer(&sender.pubkey(), &tip_pubkey, 500_000); 
+    let tip_instruction = instruction::transfer(&sender.pubkey(), &tip_pubkey, 1_000_000);
     // Second: a self-transfer from sender to receiver (same pubkey) to demonstrate multiple instructions
     let self_transfer = instruction::transfer(&sender.pubkey(), &receiver, 1_000);
 

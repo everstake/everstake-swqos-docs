@@ -89,13 +89,14 @@ fn create_transaction(rpc_client: &RpcClient, signer: &Keypair) -> Result<Transa
 #[tokio::main]
 async fn main() -> Result<()> {
     // To establish a connection, use the keypair whose pubkey you previously authorized in our service.
-    let everstake_landing_authorized_keypair = read_keypair_file("~/.config/solana/id.json")
+    let keypair_path = format!("{}/.config/solana/id.json", std::env::var("HOME")?);
+    let everstake_landing_authorized_keypair = read_keypair_file(&keypair_path)
         .map_err(|err| anyhow!("failed to read authorized keypair: {err}"))?;
 
     let solana_client = RpcClient::new("https://api.mainnet-beta.solana.com");
     let transaction = create_transaction(&solana_client, &everstake_landing_authorized_keypair)?;
 
-    // Use the address from RESOURCES.MD
+    // TODO: use the QUIC endpoint you receive once your pubkey is whitelisted (see the QUIC guide linked in RESOURCES.md)
     let everstake_landing_quic_addr: &str = "64.130.57.62:11809";
 
     println!("Connecting to QUIC server...");
