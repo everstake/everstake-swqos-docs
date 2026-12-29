@@ -51,7 +51,7 @@ fn main() {
     let sender = read_keypair_file(format!("{}/.config/solana/id.json", std::env::var("HOME").unwrap())).unwrap();
     
     // TODO: set tip payment account from `RESOURCES.md`
-    let tip_pubkey = pubkey!("J4cL8c22KNLHwheuWxK1SCYBWASWPGhEi6xvcGyf6o3S"); 
+    let tip_pubkey = pubkey!("4ZRCu9XrQ86LYmy2VmHrRCtqwpUYiMW4n3b2tGQUMGVJ"); 
 
     // For demonstration we set receiver equal to sender (self-transfer)
     let receiver = sender.pubkey(); 

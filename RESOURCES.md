@@ -1,15 +1,15 @@
 # RPC
 **Everstake Landing Tip Payment Accounts:**
-- `J4cL8c22KNLHwheuWxK1SCYBWASWPGhEi6xvcGyf6o3S`
-- `EzuhsszPxRUHBwGPXtKoqCB58EiTJ1QiYA2XrhbUEFbr`
-- `7wsUm2VDopGDFyXkyhmgUh9V15QkEvnyqbgUPcagLcw2`
-- `Cy3WAM9NdjFG3kXCxXmD17WmtJMBKVpoBXabkSm88Xdt`
-- `BEEya88mme6JJ4rgshBR23eiDHmygUii9opUHE3qxnqK`
-- `Gq21dPAGVuuZucqBQeCkfbbqoEowL1t88igZekJ93CRu`
-- `79HFWkNoPhotXuFYi1ksuK5hE7AUnKasafP6c71hS9sM`
-- `Cp4pCm5JjDaZ4gXB8eSjNJvQ8eg7uK6awgjveofrSATz`
-- `DMHQ51qK2wChtDEUED54cqzbSLMLGvTygQCv5uLTUmZP`
-- `GDnz7cAA7hKEFmDyrk6mz3drybHWc3Gn14y9LCsvvtjE`
+- `4ZRCu9XrQ86LYmy2VmHrRCtqwpUYiMW4n3b2tGQUMGVJ`
+- `4VdKpAZUL6zBrbK5eXEQxyzEAKKSiR6tbUBEVe2rVGGF`
+- `8m52D4KzegTKVgEeayCFAHLChw6T2AwVRu5K8T7bFzv9`
+- `7fB3EnVHDbt6Q8Kt1uFR9vgHopb7NMXCJCKMVBhfGKNr`
+- `AgW5NowXzQEdk7XSB9h3xaJfAQkERFhs2vDYEeD1Fx88`
+- `AA8EFFW8iufUnsSmw26tqhAqpzRHHG593AQYb9Fdm4tx`
+- `5HoMtKHvmndCSr6i5eBfAPAa5sQw2ebfZwLideoj4Dnp`
+- `EjNbhHx1L6Dv3au5SaBafcZKgH2gAoUPzDqogJJXd6sb`
+- `3SsHEqGEcpH1nCZAaGkaGhkGbXitddHhZ9GJthnqLmxw`
+- `4tu7XL1FDjYw4PcL2KWh6bafDWDHWvG6Q7SVkfHY9Bao`
 
 The same list is returned by the `getTipAccounts` method of the [bundle endpoint](README.md#bundles).
 
